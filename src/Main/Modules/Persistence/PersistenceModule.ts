@@ -5,10 +5,12 @@ import {
     MongoDbClient,
     MongoDbServices,
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Shared/mod.ts';
-import { Movie } from 'Howestprime.Ticketing/Domain/mod.ts';
+import { Movie, Booking } from 'Howestprime.Ticketing/Domain/mod.ts'; 
 import {
     MovieDocumentMapper,
     MongoDbMovieRepository,
+    BookingDocumentMapper, 
+    MongoDbBookingRepository, 
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/mod.ts';
 
 export class PersistenceModule {
@@ -25,6 +27,16 @@ export class PersistenceModule {
                 const mongoDbClient: MongoDbClient =
                     (await sp.getService<MongoDbClient>('mongoDbClient')).value;
                 return new MongoDbMovieRepository(mongoDbClient, movieMapper);
+            },
+        );
+
+        serviceCollection.addScoped( 
+            'mongoDbBookingRepository',
+            async (sp: ServiceProvider) => {
+                const bookingMapper: DocumentMapper<Booking> = new BookingDocumentMapper();
+                const mongoDbClient: MongoDbClient =
+                    (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbBookingRepository(mongoDbClient, bookingMapper);
             },
         );
     }

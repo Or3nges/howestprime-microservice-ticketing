@@ -6,10 +6,11 @@ import {
     ControllerFactory,
 } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/mod.ts';
 
-import { SaveMovie } from 'Howestprime.Ticketing/Application/mod.ts';
+import { SaveMovie, SaveOpenedBooking } from 'Howestprime.Ticketing/Application/mod.ts'; 
 
 import {
     MovieRepository,
+    BookingRepository,
     UnitOfWork,
 } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 
@@ -18,6 +19,8 @@ import {
     type MovieRegisteredMessage,
     SaveMovieWhenMovieDetailsChangedController,
     type MovieDetailsChangedMessage,
+    SaveBookingWhenBookingOpenedController,
+    type BookingOpenedMessage,
 } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/mod.ts';
 
 export class AmqpControllerFactory implements ControllerFactory {
@@ -35,7 +38,8 @@ export class AmqpControllerFactory implements ControllerFactory {
                 return await this.createSaveMovieWhenMovieRegisteredController();
             case 'SaveMovieWhenMovieDetailsChanged':
                 return await this.createSaveMovieWhenMovieDetailsChangedController();
-
+            case 'SaveBookingWhenBookingOpened':
+                return await this.createSaveBookingWhenBookingOpenedController();
             default:
                 throw new IllegalStateException(
                     `OperationID '${operationId}' not found in AmqpControllerFactory.`,
@@ -61,4 +65,12 @@ export class AmqpControllerFactory implements ControllerFactory {
         return new SaveMovieWhenMovieDetailsChangedController(saveMovieUseCase);
     }
 
+    private async createSaveBookingWhenBookingOpenedController(): Promise<AmqpController<BookingOpenedMessage>> {
+        const bookingRepository =
+            (await this._serviceProvider.getService<BookingRepository>('mongoDbBookingRepository')).value;
+        const unitOfWork =
+            (await this._serviceProvider.getService<UnitOfWork>('mongoDbUnitOfWork')).value;
+        const saveOpenedBookingUseCase = new SaveOpenedBooking(bookingRepository, unitOfWork);
+        return new SaveBookingWhenBookingOpenedController(saveOpenedBookingUseCase);
+    }
 }
