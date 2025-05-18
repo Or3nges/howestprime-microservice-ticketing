@@ -5,20 +5,20 @@ import {
     MongoDbClient,
     MongoDbServices,
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Shared/mod.ts';
-import { Movie, Booking, Order } from 'Howestprime.Ticketing/Domain/mod.ts'; 
+import { Movie, Booking, Order } from 'Howestprime.Ticketing/Domain/mod.ts';
 import {
-    MovieDocumentMapper,
-    MongoDbMovieRepository,
-    BookingDocumentMapper,
-    MongoDbBookingRepository,
-    OrderDocumentMapper,    
-    MongoDbOrderRepository,
+    MovieDocumentMapper, MongoDbMovieRepository,
+    BookingDocumentMapper, MongoDbBookingRepository,
+    OrderDocumentMapper, MongoDbOrderRepository,
+    MongoDbGetOrderByOrderIdQuery, 
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/mod.ts';
+import { GetOrderByIdQuery } from 'Howestprime.Ticketing/Application/Contracts/mod.ts'; 
 
 export class PersistenceModule {
     static add(serviceCollection: ServiceCollection, config: Config): void {
         MongoDbServices.add(config, serviceCollection);
         this.addRepositories(serviceCollection);
+        this.addQueries(serviceCollection); 
     }
 
     private static addRepositories(serviceCollection: ServiceCollection): void {
@@ -44,6 +44,16 @@ export class PersistenceModule {
                 const mapper: DocumentMapper<Order> = new OrderDocumentMapper();
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
                 return new MongoDbOrderRepository(client, mapper);
+            },
+        );
+    }
+    private static addQueries(serviceCollection: ServiceCollection): void {
+        serviceCollection.addScoped<GetOrderByIdQuery>(
+            'getOrderByIdQuery',
+            async (sp: ServiceProvider) => {
+                const mongoDbClient: MongoDbClient =
+                    (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbGetOrderByOrderIdQuery(mongoDbClient);
             },
         );
     }

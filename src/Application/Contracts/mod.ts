@@ -18,3 +18,15 @@ export type {
     CreateOrderInput,
     CreateOrderOutput,
 } from 'Howestprime.Ticketing/Application/Ticketing/Order/CreateOrder.ts'; 
+
+
+export type { MovieData } from 'Howestprime.Ticketing/Application/Contracts/Data/MovieData.ts';
+export type { SeatData } from 'Howestprime.Ticketing/Application/Contracts/Data/SeatData.ts';
+export type { TicketData } from 'Howestprime.Ticketing/Application/Contracts/Data/TicketData.ts';
+export type { OrderByOrderIdQueryData } from 'Howestprime.Ticketing/Application/Contracts/Data/OrderByOrderIdQueryData.ts';
+
+
+export type { GetOrderByIdQuery } from 'Howestprime.Ticketing/Application/Contracts/Ports/Queries.ts';
+
+
+export type { GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
