@@ -99,3 +99,5 @@ Deno.test('Application: SaveMovie Use Case', async (t) => {
         assertEquals(movieFromRepo.value.title, input.title);
     });
 });
+
+export { MockMovieRepository };

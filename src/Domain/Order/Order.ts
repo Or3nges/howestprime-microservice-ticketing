@@ -1,0 +1,134 @@
+import { Entity, UUIDEntityId } from '@domaincrafters/domain';
+import { Guard, IllegalArgumentException } from '@domaincrafters/std';
+import { BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Customer } from 'Howestprime.Ticketing/Domain/Order/Customer.ts';
+import { Ticket } from 'Howestprime.Ticketing/Domain/Order/Ticket.ts';
+
+export enum OrderStatus {
+    Open = 'open', 
+    Closed = 'closed', 
+    Cancelled = 'cancelled',
+}
+
+export enum PaymentStatus {
+    Pending = 'pending',
+    Successful = 'successful', 
+    Failed = 'failed', 
+}
+
+
+export class OrderId extends UUIDEntityId {
+    private constructor(id?: string) {
+        super(id);
+    }
+
+    static create(id?: string): OrderId {
+        return new OrderId(id);
+    }
+}
+
+export class Order extends Entity {
+    private _bookingId: BookingId;
+    private _customer: Customer;
+    private _items: Ticket[];
+    private _price: number; 
+    private _status: OrderStatus;
+    private _paymentStatus: PaymentStatus;
+    private _agreeToTerms: boolean;
+
+
+
+    constructor(
+        id: OrderId,
+        bookingId: BookingId,
+        customer: Customer,
+        items: Ticket[],
+        price: number,
+        agreeToTerms: boolean,
+        status: OrderStatus = OrderStatus.Open,
+        paymentStatus: PaymentStatus = PaymentStatus.Pending,
+    ) {
+        super(id);
+        this._bookingId = bookingId;
+        this._customer = customer;
+        this._items = items;
+        this._price = price;
+        this._agreeToTerms = agreeToTerms; 
+        this._status = status;
+        this._paymentStatus = paymentStatus;
+        this.validateState();
+    }
+
+    static create(
+        bookingId: BookingId,
+        customer: Customer,
+        items: Ticket[],
+
+        id?: OrderId,
+        initialAgreeToTerms = true, 
+    ): Order {
+        const calculatedPrice = items.reduce((sum, ticket) => sum + ticket.price, 0);
+        const orderId = id || OrderId.create();
+
+        return new Order(orderId, bookingId, customer, items, calculatedPrice, initialAgreeToTerms);
+    }
+
+    override get id(): OrderId {
+        return this._id as OrderId;
+    }
+    get bookingId(): BookingId { return this._bookingId; }
+    get customer(): Readonly<Customer> { return this._customer; }
+    get items(): ReadonlyArray<Ticket> { return this._items; }
+    get price(): number { return this._price; }
+    get status(): OrderStatus { return this._status; }
+    get paymentStatus(): PaymentStatus { return this._paymentStatus; }
+    get agreeToTerms(): boolean { return this._agreeToTerms; }
+
+
+    public markAsPaid(paymentId: string ): void {
+        if (this._status === OrderStatus.Cancelled) {
+            throw new IllegalArgumentException('Cannot mark a cancelled order as paid.');
+        }
+        this._paymentStatus = PaymentStatus.Successful;
+        this._status = OrderStatus.Closed; 
+        console.log(`Order ${this.id.value} marked as paid. Payment ID: ${paymentId}`);
+    }
+
+    public markAsPaymentFailed(): void {
+        if (this._status === OrderStatus.Cancelled || this._status === OrderStatus.Closed) {
+           
+        }
+        this._paymentStatus = PaymentStatus.Failed;
+        console.log(`Order ${this.id.value} payment failed.`);
+    }
+
+    public cancel(): void {
+        if (this._paymentStatus === PaymentStatus.Successful) {
+            throw new IllegalArgumentException('Cannot cancel an order that has been successfully paid.');
+        }
+        this._status = OrderStatus.Cancelled;
+        this._paymentStatus = PaymentStatus.Failed;
+        console.log(`Order ${this.id.value} cancelled.`);
+    }
+
+
+    public validateState(): void {
+        Guard.check(this.id.value, 'Order.id').againstEmpty();
+        Guard.check(this._bookingId.value, 'Order.bookingId').againstEmpty();
+        Guard.check(this._customer, 'Order.customer').againstNullOrUndefined();
+        Guard.check(this._items, 'Order.items').againstEmpty('Order must contain at least one ticket.');
+        this._items.forEach(ticket => ticket.validateState()); 
+        Guard.check(this._price, 'Order.price').againstNegative();
+
+        const calculatedPrice = this._items.reduce((sum, ticket) => sum + ticket.price, 0);
+        if (Math.abs(this._price - calculatedPrice) > 0.001) { 
+            throw new IllegalArgumentException(`Order price (${this._price}) does not match sum of item prices (${calculatedPrice}).`);
+        }
+        if (!Object.values(OrderStatus).includes(this._status)) {
+            throw new IllegalArgumentException(`Order.status (${this._status}) is not a valid OrderStatus.`);
+        }
+        if (!Object.values(PaymentStatus).includes(this._paymentStatus)) {
+            throw new IllegalArgumentException(`Order.paymentStatus (${this._paymentStatus}) is not a valid PaymentStatus.`);
+        }
+    }
+}

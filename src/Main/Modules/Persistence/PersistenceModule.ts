@@ -5,12 +5,14 @@ import {
     MongoDbClient,
     MongoDbServices,
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Shared/mod.ts';
-import { Movie, Booking } from 'Howestprime.Ticketing/Domain/mod.ts'; 
+import { Movie, Booking, Order } from 'Howestprime.Ticketing/Domain/mod.ts'; 
 import {
     MovieDocumentMapper,
     MongoDbMovieRepository,
-    BookingDocumentMapper, 
-    MongoDbBookingRepository, 
+    BookingDocumentMapper,
+    MongoDbBookingRepository,
+    OrderDocumentMapper,    
+    MongoDbOrderRepository,
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/mod.ts';
 
 export class PersistenceModule {
@@ -23,20 +25,25 @@ export class PersistenceModule {
         serviceCollection.addScoped(
             'mongoDbMovieRepository',
             async (sp: ServiceProvider) => {
-                const movieMapper: DocumentMapper<Movie> = new MovieDocumentMapper();
-                const mongoDbClient: MongoDbClient =
-                    (await sp.getService<MongoDbClient>('mongoDbClient')).value;
-                return new MongoDbMovieRepository(mongoDbClient, movieMapper);
+                const mapper: DocumentMapper<Movie> = new MovieDocumentMapper();
+                const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbMovieRepository(client, mapper);
             },
         );
-
-        serviceCollection.addScoped( 
+        serviceCollection.addScoped(
             'mongoDbBookingRepository',
             async (sp: ServiceProvider) => {
-                const bookingMapper: DocumentMapper<Booking> = new BookingDocumentMapper();
-                const mongoDbClient: MongoDbClient =
-                    (await sp.getService<MongoDbClient>('mongoDbClient')).value;
-                return new MongoDbBookingRepository(mongoDbClient, bookingMapper);
+                const mapper: DocumentMapper<Booking> = new BookingDocumentMapper();
+                const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbBookingRepository(client, mapper);
+            },
+        );
+        serviceCollection.addScoped( 
+            'mongoDbOrderRepository',
+            async (sp: ServiceProvider) => {
+                const mapper: DocumentMapper<Order> = new OrderDocumentMapper();
+                const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbOrderRepository(client, mapper);
             },
         );
     }
