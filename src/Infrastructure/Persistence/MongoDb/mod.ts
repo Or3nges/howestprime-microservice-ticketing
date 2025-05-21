@@ -7,3 +7,6 @@ export { MongoDbBookingRepository } from 'Howestprime.Ticketing/Infrastructure/P
 export { MongoDbOrderRepository } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Repositories/MongoDbOrderRepository.ts';
 
 export { MongoDbGetOrderByOrderIdQuery } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Queries/MongoDbGetOrderByOrderIdQuery.ts';
+
+export { PaymentDocumentMapper } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Mappers/PaymentDocumentMapper.ts';
+export { MongoDbPaymentRepository } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Repositories/MongoDbPaymentRepository.ts';

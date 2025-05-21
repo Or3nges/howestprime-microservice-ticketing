@@ -13,6 +13,11 @@ import {
     MongoDbGetOrderByOrderIdQuery, 
 } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/mod.ts';
 import { GetOrderByIdQuery } from 'Howestprime.Ticketing/Application/Contracts/mod.ts'; 
+import { Payment } from 'Howestprime.Ticketing/Domain/mod.ts';
+import {
+    PaymentDocumentMapper,
+    MongoDbPaymentRepository,
+} from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/mod.ts';
 
 export class PersistenceModule {
     static add(serviceCollection: ServiceCollection, config: Config): void {
@@ -45,6 +50,14 @@ export class PersistenceModule {
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
                 return new MongoDbOrderRepository(client, mapper);
             },
+        );
+        serviceCollection.addScoped(
+            'mongoDbPaymentRepository',
+            async (sp: ServiceProvider) => {
+                const mapper: DocumentMapper<Payment> = new PaymentDocumentMapper();
+                const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                return new MongoDbPaymentRepository(client, mapper);
+            }
         );
     }
     private static addQueries(serviceCollection: ServiceCollection): void {

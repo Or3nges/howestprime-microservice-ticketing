@@ -17,4 +17,11 @@ export interface AmqpBroker {
     ): Promise<void>;
 
     addMessageProcessor(messageProcessor: AmqpMessageProcessor): this;
+    
+    publish(
+        exchange: string,
+        routingKey: string,
+        content: unknown,
+        options?: { contentType?: string; [key: string]: any; }
+    ): Promise<void>;
 }

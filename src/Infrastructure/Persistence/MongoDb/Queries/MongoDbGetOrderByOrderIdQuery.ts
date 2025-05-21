@@ -7,31 +7,17 @@ import {
 } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 import { MongoDbClient } from 'Howestprime.Ticketing/Infrastructure/Persistence/MongoDb/Shared/mod.ts';
 import { Optional } from '@domaincrafters/std';
-import { Document as MongoDocument } from '@mongodb';
+import { Document as MongoDbNativeDocument, Filter } from '@mongodb';
 
-interface RawOrderFromDB extends MongoDocument {
+
+interface RawOrderFromDB extends MongoDbNativeDocument {
     _id: string;
     bookingId: string;
-    customer: {
-        salutation: string;
-        firstname: string;
-        lastname: string;
-        email: string;
-    };
+    customer: { salutation: string; firstname: string; lastname: string; email: string; };
     items: Array<{
-        id: string;
-        price: number;
-        movieDetails: {
-            id: string;
-            title: string;
-            duration: number;
-            genres: string[];
-            poster: string;
-        };
-        seat: {
-            room: string;
-            number: string;
-        };
+        id: string; price: number;
+        movieDetails: { id: string; title: string; duration: number; genres: string[]; poster: string; };
+        seat: { room: string; number: string; };
         date: Date;
     }>;
     price: number;
@@ -59,8 +45,12 @@ export class MongoDbGetOrderByOrderIdQuery implements GetOrderByIdQuery {
     }
 
     async fetch(orderId: string): Promise<Optional<OrderByOrderIdQueryData>> {
+        const filter = { _id: orderId } as unknown as Filter<MongoDbNativeDocument>;
+
+        console.log(`[MongoDbGetOrderByOrderIdQuery] Fetching order with filter: ${JSON.stringify(filter)}`);
+
         const orderDocumentOptional = await this._dbClient.findDocument(
-            { _id: orderId },
+            filter,
             this._ordersCollectionName,
         );
 
@@ -71,7 +61,7 @@ export class MongoDbGetOrderByOrderIdQuery implements GetOrderByIdQuery {
 
         const orderData: OrderByOrderIdQueryData = {
             id: doc._id,
-            customer: {
+            customer: { 
                 salutation: doc.customer.salutation,
                 firstname: doc.customer.firstname,
                 lastname: doc.customer.lastname,

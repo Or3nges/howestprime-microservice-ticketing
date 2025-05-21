@@ -151,4 +151,22 @@ export class DefaultAmqpBroker implements AmqpBroker {
         this._exchanges = exchanges;
         this._channel = null;
     }
+
+    public async publish(
+        exchange: string,
+        routingKey: string,
+        content: unknown,
+        options?: { contentType?: string; [key: string]: any; }
+    ): Promise<void> {
+        if (!this._channel) {
+            throw new IllegalStateException('AMQP channel is not available. Cannot publish message.');
+        }
+        const messageBody = typeof content === 'string' ? content : JSON.stringify(content);
+        const publishOptions = { contentType: 'application/json', ...options };
+
+        await this._channel.basicPublish(exchange, routingKey, messageBody, publishOptions);
+        console.log(
+            `[DefaultAmqpBroker] Message published to exchange '${exchange}', routing key '${routingKey}'`,
+        );
+    }
 }

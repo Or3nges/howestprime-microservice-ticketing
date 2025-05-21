@@ -1,7 +1,7 @@
 export type { UnitOfWork } from 'Howestprime.Ticketing/Application/Contracts/Ports/UnitOfWork.ts';
 export type {
     PaymentResponse,
-    PaymentService,
+    PaymentService
 } from 'Howestprime.Ticketing/Application/Contracts/Ports/PaymentService.ts';
 
 export type { MovieEventData } from 'Howestprime.Ticketing/Application/Contracts/Data/MovieEventData.ts';
@@ -30,3 +30,16 @@ export type { GetOrderByIdQuery } from 'Howestprime.Ticketing/Application/Contra
 
 
 export type { GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
+
+export type { EventPublisher } from 'Howestprime.Ticketing/Application/Contracts/Ports/EventPublisher.ts';
+
+export type { PaymentData } from 'Howestprime.Ticketing/Application/Contracts/Data/PaymentData.ts';
+export type { PaymentConfirmationData } from 'Howestprime.Ticketing/Application/Contracts/Data/PaymentConfirmationData.ts';
+
+export type { PaymentRepository } from 'Howestprime.Ticketing/Domain/Payment/PaymentRepository.ts';
+
+
+export type {
+    PayOrderInput,
+    PayOrderOutput,
+} from 'Howestprime.Ticketing/Application/Ticketing/Payment/PayOrder.ts';

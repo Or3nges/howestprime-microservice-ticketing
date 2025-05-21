@@ -8,6 +8,7 @@ import { Config } from 'Howestprime.Ticketing/Infrastructure/Shared/mod.ts';
 import { MessagingModule } from 'Howestprime.Ticketing/Main/Modules/Messaging/MessagingModule.ts';
 import { PersistenceModule } from 'Howestprime.Ticketing/Main/Modules/Persistence/PersistenceModule.ts';
 import { WebApiModule } from 'Howestprime.Ticketing/Main/Modules/WebApi/WebApiModule.ts';
+import { ApplicationModule } from 'Howestprime.Ticketing/Main/Modules/Application/ApplicationModule.ts';
 
 class Main {
     static async init() {
@@ -15,6 +16,7 @@ class Main {
         const serviceCollection: ServiceCollection = DIServiceCollection.create();
         const serviceProvider: ServiceProvider = DIServiceProvider.create(serviceCollection);
 
+        ApplicationModule.add(serviceCollection, config);
         PersistenceModule.add(serviceCollection, config);
         WebApiModule.add(serviceCollection, config);
         MessagingModule.add(serviceCollection, config);

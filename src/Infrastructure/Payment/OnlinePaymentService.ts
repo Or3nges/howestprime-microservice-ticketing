@@ -4,7 +4,7 @@ import {
 } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 import { UUID } from '@domaincrafters/std';
 
-const CHANCE_OF_SUCCESS = 0.9;
+const CHANCE_OF_SUCCESS = 0.1;
 
 export class OnlinePaymentService implements PaymentService {
     pay(amount: number): Promise<PaymentResponse> {

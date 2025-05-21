@@ -16,6 +16,14 @@ import {
     GetOrderByIdQuery,
 } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 
+import { PayOrderController } from 'Howestprime.Ticketing/Infrastructure/WebApi/mod.ts'; 
+import { PayOrder } from 'Howestprime.Ticketing/Application/mod.ts';
+import {
+    PaymentRepository, 
+    PaymentService,  
+    EventPublisher,  
+} from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
+
 export class WebApiControllerFactory implements ControllerFactory {
     private readonly _serviceProvider: ServiceProvider;
 
@@ -33,6 +41,9 @@ export class WebApiControllerFactory implements ControllerFactory {
             case GetOrderByIdController.name: 
                 console.log('[WebApiControllerFactory] Creating GetOrderByIdController');
                 return await this.createGetOrderByIdController();
+             case PayOrderController.name:
+                console.log('[WebApiControllerFactory] Creating PayOrderController');
+                return await this.createPayOrderController();
             default:
                 throw new IllegalStateException(
                     `Controller for route name '${ctx.routeName}' is not defined in WebApiControllerFactory.`,
@@ -54,5 +65,22 @@ export class WebApiControllerFactory implements ControllerFactory {
             (await this._serviceProvider.getService<GetOrderByIdQuery>('getOrderByIdQuery')).value;
         const getOrderByIdUseCase = new GetOrderById(getOrderByIdQuery);
         return new GetOrderByIdController(getOrderByIdUseCase);
+    }
+
+    private async createPayOrderController(): Promise<PayOrderController> { 
+        const orderRepository = (await this._serviceProvider.getService<OrderRepository>('mongoDbOrderRepository')).value;
+        const paymentRepository = (await this._serviceProvider.getService<PaymentRepository>('mongoDbPaymentRepository')).value;
+        const paymentService = (await this._serviceProvider.getService<PaymentService>('paymentService')).value;
+        const eventPublisher = (await this._serviceProvider.getService<EventPublisher>('eventPublisher')).value;
+        const unitOfWork = (await this._serviceProvider.getService<UnitOfWork>('mongoDbUnitOfWork')).value;
+
+        const payOrderUseCase = new PayOrder(
+            orderRepository,
+            paymentRepository,
+            paymentService,
+            eventPublisher,
+            unitOfWork,
+        );
+        return new PayOrderController(payOrderUseCase);
     }
 }
