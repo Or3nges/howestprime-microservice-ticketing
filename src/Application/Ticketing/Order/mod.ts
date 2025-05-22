@@ -6,3 +6,6 @@ export type {
 
 export { GetOrderById } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
 export type { GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
+
+export { ReleaseTickets } from 'Howestprime.Ticketing/Application/Ticketing/Order/ReleaseTickets.ts';
+export type { ReleaseTicketsInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/ReleaseTickets.ts';

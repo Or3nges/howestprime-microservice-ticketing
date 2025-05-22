@@ -1,4 +1,4 @@
-import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/TicketingDomainEvent.ts';
+import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';
 
 export interface EventPublisher {
     publish(event: TicketingDomainEvent): Promise<void>;
