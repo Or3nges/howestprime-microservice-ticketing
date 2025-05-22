@@ -87,6 +87,16 @@ export class Payment extends Entity {
         this._processedAt = new Date();
     }
 
+    public reconstituteDetails(details: {
+        externalId?: string;
+        failureReason?: string;
+        processedAt?: Date;
+    }): void {
+        if (details.externalId !== undefined) this._externalId = details.externalId;
+        if (details.failureReason !== undefined) this._failureReason = details.failureReason;
+        if (details.processedAt !== undefined) this._processedAt = details.processedAt;
+    }
+
     public validateState(): void {
         Guard.check(this.id.value, 'Payment.id').againstEmpty();
         Guard.check(this._orderId.value, 'Payment.orderId').againstEmpty();

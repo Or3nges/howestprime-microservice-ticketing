@@ -156,7 +156,7 @@ export class DefaultAmqpBroker implements AmqpBroker {
         exchange: string,
         routingKey: string,
         content: unknown,
-        options?: { contentType?: string; [key: string]: any; }
+        options?: { contentType?: string; [key: string]: unknown; }
     ): Promise<void> {
         if (!this._channel) {
             throw new IllegalStateException('AMQP channel is not available. Cannot publish message.');

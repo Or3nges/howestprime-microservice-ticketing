@@ -17,17 +17,24 @@ export class LavinMQEventPublisher implements EventPublisher {
 
         const fullEventName = event.eventName; 
 
-        if (typeof (event as any).toBrokerPayload === 'function') {
-            payload = (event as any).toBrokerPayload();
-        } else if (typeof (event as any).toPayload === 'function') {
-            payload = (event as any).toPayload();
-        } else {
-            console.warn(`[LavinMQEventPublisher] Event ${fullEventName} does not have toBrokerPayload() or toPayload(). Using generic spread.`);
-            payload = { ...event };
-            delete (payload as any)._boundedContext;
-            delete (payload as any)._eventName;
+
+        function hasToBrokerPayload(obj: unknown): obj is { toBrokerPayload: () => Record<string, unknown> } {
+            return typeof obj === 'object' && obj !== null && 'toBrokerPayload' in obj && typeof (obj as { toBrokerPayload: unknown }).toBrokerPayload === 'function';
+        }
+        function hasToPayload(obj: unknown): obj is { toPayload: () => Record<string, unknown> } {
+            return typeof obj === 'object' && obj !== null && 'toPayload' in obj && typeof (obj as { toPayload: unknown }).toPayload === 'function';
         }
 
+        if (hasToBrokerPayload(event)) {
+            payload = event.toBrokerPayload();
+        } else if (hasToPayload(event)) {
+            payload = event.toPayload();
+        } else {
+            payload = { ...event } as Record<string, unknown>;
+
+            delete (payload as Record<string, unknown>)._boundedContext;
+            delete (payload as Record<string, unknown>)._eventName;
+        }
 
         switch (fullEventName) {
             case 'ticketing.PaymentSuccessful':

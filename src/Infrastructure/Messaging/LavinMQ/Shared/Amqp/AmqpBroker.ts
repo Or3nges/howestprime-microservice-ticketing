@@ -22,6 +22,6 @@ export interface AmqpBroker {
         exchange: string,
         routingKey: string,
         content: unknown,
-        options?: { contentType?: string; [key: string]: any; }
+        options?: { contentType?: string; [key: string]: unknown; }
     ): Promise<void>;
 }

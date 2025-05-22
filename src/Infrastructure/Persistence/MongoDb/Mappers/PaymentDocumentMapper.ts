@@ -37,16 +37,11 @@ export class PaymentDocumentMapper implements DocumentMapper<Payment> {
             document.status as PaymentProcessingStatus,
         );
 
-
-        if (document.externalId) {
-            (payment as any)._externalId = document.externalId as string;
-        }
-        if (document.failureReason) {
-            (payment as any)._failureReason = document.failureReason as string;
-        }
-        if (document.processedAt) {
-            (payment as any)._processedAt = new Date(document.processedAt as string | Date);
-        }
+        payment.reconstituteDetails({
+            externalId: document.externalId as string | undefined,
+            failureReason: document.failureReason as string | undefined,
+            processedAt: document.processedAt ? new Date(document.processedAt as string | Date) : undefined,
+        });
         return payment;
     }
 }
