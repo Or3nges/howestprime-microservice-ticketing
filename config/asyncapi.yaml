@@ -77,6 +77,19 @@ channels:
           type: topic
           routingKey: howestprime.ticketing.PaymentFailed
 
+  howestprime.ticketing.TicketsReleased:
+    description: Published when tickets for an order are successfully released after payment.
+    messages:
+      TicketsReleased:
+        $ref: '#/components/messages/TicketsReleased'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: howestprime
+          type: topic
+          routingKey: howestprime.ticketing.TicketsReleased
+
 operations:
   SaveMovieWhenMovieRegistered:
     action: receive
@@ -128,6 +141,22 @@ operations:
     messages:
       - $ref: '#/channels/howestprime.ticketing.PaymentFailed/messages/PaymentFailed'
 
+  PublishTicketsReleased:
+    action: send
+    channel:
+      $ref: '#/channels/howestprime.ticketing.TicketsReleased'
+    summary: Inform about tickets being released for an order.
+    messages:
+      - $ref: '#/channels/howestprime.ticketing.TicketsReleased/messages/TicketsReleased'
+
+  ReleaseTicketsWhenPaymentSuccessful:
+    action: receive
+    channel:
+      $ref: '#/channels/howestprime.ticketing.PaymentSuccess'
+    summary: Trigger ticket release process upon successful payment.
+    messages:
+      - $ref: '#/channels/howestprime.ticketing.PaymentSuccess/messages/PaymentSuccess'
+
 components:
   messages:
     MovieRegistered:
@@ -171,6 +200,14 @@ components:
       contentType: application/json
       payload:
         $ref: '#/components/schemas/PaymentPayload'
+
+    TicketsReleased:
+      name: TicketsReleased
+      title: Tickets Released
+      summary: Published when tickets for an order are released after successful payment.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/TicketsReleasedPayload'
 
   schemas:
     MovieRegisteredPayload:
@@ -279,3 +316,52 @@ components:
         - paymentId
         - orderId
         - bookingId
+
+    TicketsReleasedPayload:
+      type: object
+      required:
+        - orderId
+        - customer
+        - tickets
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: The ID of the order for which tickets are released.
+        customer:
+          type: object
+          required: [salutation, firstname, lastname, email]
+          properties:
+            salutation: { type: string }
+            firstname: { type: string }
+            lastname: { type: string }
+            email: { type: string, format: email }
+        tickets:
+          type: array
+          items:
+            type: object
+            required: [ticketId, movie, seat, date, price]
+            properties:
+              ticketId:
+                type: string
+                format: uuid
+              movie:
+                type: object
+                required: [id, title, duration, genres, poster]
+                properties:
+                  id: { type: string, format: uuid }
+                  title: { type: string }
+                  duration: { type: number }
+                  genres: { type: array, items: { type: string } }
+                  poster: { type: string, format: uri }
+              seat:
+                type: object
+                required: [room, number]
+                properties:
+                  room: { type: string }
+                  number: { type: string }
+              date:
+                type: string
+                format: date-time
+              price:
+                type: number

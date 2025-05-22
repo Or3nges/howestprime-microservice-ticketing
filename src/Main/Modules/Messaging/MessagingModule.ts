@@ -31,7 +31,6 @@ export class MessagingModule {
         await this.registerTopicConsumersOnMessageBroker(serviceProvider, amqpBroker);
     }
 
-    // Helper methods
     private static async addDomainEventPublishers(serviceProvider: ServiceProvider): Promise<void> {
         (await serviceProvider.getService<Array<AmqpTopicPublisher>>('amqpTopicPublishers'))
             .getOrThrow()

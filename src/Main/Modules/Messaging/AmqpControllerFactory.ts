@@ -21,7 +21,11 @@ import {
     type MovieDetailsChangedMessage,
     SaveBookingWhenBookingOpenedController,
     type BookingOpenedMessage,
+    ReleaseTicketsOnPaymentSuccessfulController,
+    PaymentSuccessfulData,
 } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/mod.ts';
+
+import { ReleaseTickets } from 'Howestprime.Ticketing/Application/Ticketing/Order/mod.ts';
 
 export class AmqpControllerFactory implements ControllerFactory {
     private readonly _serviceProvider: ServiceProvider;
@@ -40,6 +44,9 @@ export class AmqpControllerFactory implements ControllerFactory {
                 return await this.createSaveMovieWhenMovieDetailsChangedController();
             case 'SaveBookingWhenBookingOpened':
                 return await this.createSaveBookingWhenBookingOpenedController();
+            case 'ReleaseTicketsWhenPaymentSuccessful':
+                console.log('[AmqpControllerFactory] Creating ReleaseTicketsOnPaymentSuccessfulController for operationId:', operationId);
+                return await this.createReleaseTicketsOnPaymentSuccessfulController();
             default:
                 throw new IllegalStateException(
                     `OperationID '${operationId}' not found in AmqpControllerFactory.`,
@@ -72,5 +79,11 @@ export class AmqpControllerFactory implements ControllerFactory {
             (await this._serviceProvider.getService<UnitOfWork>('mongoDbUnitOfWork')).value;
         const saveOpenedBookingUseCase = new SaveOpenedBooking(bookingRepository, unitOfWork);
         return new SaveBookingWhenBookingOpenedController(saveOpenedBookingUseCase);
+    }
+
+    private async createReleaseTicketsOnPaymentSuccessfulController(): Promise<AmqpController<PaymentSuccessfulData>> {
+        const releaseTicketsUseCase =
+            (await this._serviceProvider.getService<ReleaseTickets>(ReleaseTickets.name)).value;
+        return new ReleaseTicketsOnPaymentSuccessfulController(releaseTicketsUseCase);
     }
 }
