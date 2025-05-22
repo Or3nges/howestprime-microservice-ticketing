@@ -1,5 +1,5 @@
 import { EventPublisher } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
-import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/TicketingDomainEvent.ts';
+import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';
 import { AmqpBroker } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/Amqp/mod.ts';
 
 export class LavinMQEventPublisher implements EventPublisher {
@@ -15,47 +15,40 @@ export class LavinMQEventPublisher implements EventPublisher {
         let routingKey = '';
         let payload: Record<string, unknown> = {};
 
-        if (typeof (event as any).toPayload === 'function') {
+        const fullEventName = event.eventName; 
+
+        if (typeof (event as any).toBrokerPayload === 'function') {
+            payload = (event as any).toBrokerPayload();
+        } else if (typeof (event as any).toPayload === 'function') {
             payload = (event as any).toPayload();
         } else {
+            console.warn(`[LavinMQEventPublisher] Event ${fullEventName} does not have toBrokerPayload() or toPayload(). Using generic spread.`);
             payload = { ...event };
-            delete (payload as any)._boundedContext; 
+            delete (payload as any)._boundedContext;
             delete (payload as any)._eventName;
         }
 
-        const fullEventName = event.eventName;
 
         switch (fullEventName) {
             case 'ticketing.PaymentSuccessful':
-                routingKey = 'howestprime.ticketing.PaymentSuccess';
-
-                if (typeof (event as any).toPayload !== 'function') {
-                    console.warn(`Event ${fullEventName} does not have a toPayload() method, generic payload used.`);
-                } else {
-                     payload = (event as any).toPayload(); 
-                }
+                routingKey = 'howestprime.ticketing.PaymentSuccess'; 
                 break;
             case 'ticketing.PaymentFailed':
                 routingKey = 'howestprime.ticketing.PaymentFailed';
-                if (typeof (event as any).toPayload !== 'function') {
-                    console.warn(`Event ${fullEventName} does not have a toPayload() method, generic payload used.`);
-                } else {
-                     payload = (event as any).toPayload();
-                }
                 break;
-
-                default:
+            case 'ticketing.TicketsReleased': 
+                routingKey = 'howestprime.ticketing.TicketsReleased'; 
+                break;
+            default:
                 console.warn(`[LavinMQEventPublisher] Unknown event type or no routing key mapping for: ${fullEventName}`);
                 routingKey = '';
         }
 
         if (routingKey && Object.keys(payload).length > 0) {
-            console.log(`[LavinMQEventPublisher] Publishing event '${fullEventName}' to exchange '${this._exchangeName}' with routing key '${routingKey}'`, payload);
+            console.log(`[LavinMQEventPublisher] Publishing event '${fullEventName}' (routing as '${routingKey}') to exchange '${this._exchangeName}'`, payload);
             await this._broker.publish(this._exchangeName, routingKey, payload);
-        } else if (!routingKey) {
-            console.error(`[LavinMQEventPublisher] No routing key defined or matched for event: ${fullEventName}. Event not published.`);
         } else {
-             console.error(`[LavinMQEventPublisher] Payload for event ${fullEventName} is empty. Event not published.`);
+            console.error(`[LavinMQEventPublisher] Payload for event ${fullEventName} is empty. Event not published.`);
         }
     }
 
