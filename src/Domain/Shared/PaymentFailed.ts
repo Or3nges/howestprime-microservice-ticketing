@@ -1,4 +1,4 @@
-import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/TicketingDomainEvent.ts';
+import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';
 import { PaymentId } from 'Howestprime.Ticketing/Domain/Payment/mod.ts';
 import { OrderId } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
 import { BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';

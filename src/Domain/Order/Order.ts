@@ -3,6 +3,7 @@ import { Guard, IllegalArgumentException, IllegalStateException } from '@domainc
 import { BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
 import { Customer } from 'Howestprime.Ticketing/Domain/Order/Customer.ts';
 import { Ticket } from 'Howestprime.Ticketing/Domain/Order/Ticket.ts';
+import { Movie } from 'Howestprime.Ticketing/Domain/Movie/mod.ts';
 
 export enum OrderStatus {
     Open = 'open',
@@ -15,6 +16,32 @@ export enum PaymentStatus {
     Pending = 'pending',
     Successful = 'successful',
     Failed = 'failed',
+}
+
+export interface TicketsReleasedEventPayloadDetails {
+    orderId: string;
+    customer: {
+        salutation: string;
+        firstname: string;
+        lastname: string;
+        email: string;
+    };
+    tickets: Array<{
+        ticketId: string;
+        movie: {
+            id: string;
+            title: string;
+            duration: number;
+            genres: string[];
+            poster: string;
+        };
+        seat: {
+            room: string;
+            number: string; 
+        };
+        date: string;
+        price: number;
+    }>;
 }
 
 export class OrderId extends UUIDEntityId {
@@ -77,26 +104,74 @@ export class Order extends Entity {
     get agreeToTerms(): boolean { return this._agreeToTerms; }
 
     public recordSuccessfulPayment(): void {
-        if (this._status === OrderStatus.Cancelled) {
-            throw new IllegalStateException('Cannot record successful payment for a cancelled order.');
+            if (this._status === OrderStatus.Cancelled) {
+                throw new IllegalStateException('Cannot record successful payment for a cancelled order.');
+            }
+            if (this._paymentStatus === PaymentStatus.Successful && this._status === OrderStatus.Confirmed) {
+                console.warn(`Order ${this.id.value} payment already successful and order confirmed. No change made.`);
+                return;
+            }
+            this._paymentStatus = PaymentStatus.Successful;
+
+            if (this._status === OrderStatus.Open) {
+                this._status = OrderStatus.Confirmed;
+            }
+            console.log(`Order ${this.id.value}: paymentStatus set to Successful, status to ${this._status}.`);
+            this.validateState();
         }
-        if (this._paymentStatus === PaymentStatus.Successful) {
-            console.warn(`Order ${this.id.value} payment already marked successful. No change made to Order.paymentStatus.`);
-            return; 
-        }
-        this._paymentStatus = PaymentStatus.Successful;
-        console.log(`Order ${this.id.value}: paymentStatus set to Successful.`);
-        this.validateState();
-    }
 
     public recordFailedPayment(): void {
         if (this._paymentStatus === PaymentStatus.Successful) {
             throw new IllegalStateException(`Order ${this.id.value} payment was already successful. Cannot mark as failed.`);
         }
         this._paymentStatus = PaymentStatus.Failed;
-
         console.log(`Order ${this.id.value}: paymentStatus set to Failed.`);
         this.validateState();
+    }
+
+    public releaseTicketsAndClose(movieUsedForTicketDetails: Movie): TicketsReleasedEventPayloadDetails {
+        if (this._status !== OrderStatus.Confirmed) {
+            throw new IllegalStateException(`Order ${this.id.value} must be in Confirmed state to release tickets. Current state: ${this._status}`);
+        }
+        if (this._paymentStatus !== PaymentStatus.Successful) {
+            throw new IllegalStateException(`Order ${this.id.value} payment is not successful. Cannot release tickets. Payment status: ${this._paymentStatus}`);
+        }
+
+        this._status = OrderStatus.Closed;
+        console.log(`Order ${this.id.value}: status set to Closed, tickets considered released.`);
+        this.validateState();
+
+        const eventTickets = this._items.map(ticket => {
+            const movieDataForEvent = {
+                id: movieUsedForTicketDetails.id.value,
+                title: movieUsedForTicketDetails.title,
+                duration: movieUsedForTicketDetails.duration,
+                genres: [...movieUsedForTicketDetails.genres],
+                poster: movieUsedForTicketDetails.poster,
+            };
+
+            return {
+                ticketId: ticket.id.value,
+                movie: movieDataForEvent, 
+                seat: {
+                    room: ticket.seat.room,
+                    number: ticket.seat.number, 
+                },
+                date: ticket.date.toISOString(),
+                price: ticket.price,
+            };
+        });
+
+        return {
+            orderId: this.id.value,
+            customer: {
+                salutation: this.customer.salutation,
+                firstname: this.customer.firstname,
+                lastname: this.customer.lastname,
+                email: this.customer.email,
+            },
+            tickets: eventTickets,
+        };
     }
 
 

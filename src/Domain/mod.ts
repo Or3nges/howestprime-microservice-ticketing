@@ -1,5 +1,5 @@
 export { CreateTicketsFromBooking, TICKET_PRICES } from 'Howestprime.Ticketing/Domain/Ticketing/CreateTicketsFromBooking.ts';
-export { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/TicketingDomainEvent.ts';
+export { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';
 
 export * from 'Howestprime.Ticketing/Domain/Movie/mod.ts';
 
