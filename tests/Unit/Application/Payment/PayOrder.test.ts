@@ -25,7 +25,7 @@ import { assertIdIsValid, MockUnitOfWork } from 'Howestprime.Ticketing/tests/Uni
 import { MockOrderRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Ticketing/Order/MockOrderRepository.ts';
 import { MockPaymentRepository } from './/MockPaymentRepository.ts';
 import { NotFoundException, IllegalStateException, UUID } from '@domaincrafters/std';
-import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/TicketingDomainEvent.ts';
+import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';
 
 class MockEventPublisher implements EventPublisher {
     public publishedEvents: TicketingDomainEvent[] = [];
