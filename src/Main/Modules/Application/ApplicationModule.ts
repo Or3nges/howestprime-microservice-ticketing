@@ -1,4 +1,5 @@
 import { ServiceCollection, ServiceProvider } from '@domaincrafters/di';
+import { Config } from 'Howestprime.Ticketing/Infrastructure/Shared/mod.ts';
 import {
     PaymentService,
     EventPublisher,
@@ -15,7 +16,7 @@ import { SaveOpenedBooking } from 'Howestprime.Ticketing/Application/mod.ts';
 import { SaveMovie } from 'Howestprime.Ticketing/Application/Ticketing/Movie/mod.ts';
 
 export class ApplicationModule {
-    static add(serviceCollection: ServiceCollection): void {
+    static add(serviceCollection: ServiceCollection, _config?: Config): void {
         serviceCollection.addSingleton<PaymentService>(
             'paymentService',
             async () => await new OnlinePaymentService(),
