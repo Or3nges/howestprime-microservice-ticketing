@@ -45,12 +45,22 @@ export class RouterBuilder {
             throw new IllegalStateException(`No rout handler for route ${routeName}`);
         }
 
-        this._router.add(
-            method,
-            routeName,
-            routePath,
-            ...selectedMiddlewares,
-        );
+        switch (method) {
+            case 'GET':
+                this._router.get(routeName, routePath, ...selectedMiddlewares);
+                break;
+            case 'POST':
+                this._router.post(routeName, routePath, ...selectedMiddlewares);
+                break;
+            case 'PUT':
+                this._router.put(routeName, routePath, ...selectedMiddlewares);
+                break;
+            case 'DELETE':
+                this._router.delete(routeName, routePath, ...selectedMiddlewares);
+                break;
+            default:
+                throw new IllegalStateException(`Unsupported HTTP method: ${method}`);
+        }
 
         console.log(`Added route ${method} ${routePath} with name ${routeName}`);
         return this;

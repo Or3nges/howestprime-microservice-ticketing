@@ -6,23 +6,23 @@ import {
 import {
     CreateOrderController,
     GetOrderByIdController, 
+    PayOrderController,
 } from 'Howestprime.Ticketing/Infrastructure/WebApi/mod.ts';
 
 import { RouterContext } from '@oak/oak';
 import { ServiceProvider } from '@domaincrafters/di';
-import { CreateOrder, GetOrderById } from 'Howestprime.Ticketing/Application/mod.ts'; 
 import {
-    BookingRepository, OrderRepository, MovieRepository, UnitOfWork,
+    CreateOrderInput,
+    CreateOrderOutput,
     GetOrderByIdQuery,
-} from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
-
-import { PayOrderController } from 'Howestprime.Ticketing/Infrastructure/WebApi/mod.ts'; 
-import { PayOrder } from 'Howestprime.Ticketing/Application/mod.ts';
-import {
-    PaymentRepository, 
     PaymentService,  
     EventPublisher,  
+    OrderRepository,
+    PaymentRepository,
+    UnitOfWork,
 } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
+import { GetOrderById, PayOrder } from 'Howestprime.Ticketing/Application/mod.ts';
+import { UseCase } from '@domaincrafters/application';
 
 export class WebApiControllerFactory implements ControllerFactory {
     private readonly _serviceProvider: ServiceProvider;
@@ -35,13 +35,13 @@ export class WebApiControllerFactory implements ControllerFactory {
         if (!ctx.routeName) { throw new IllegalStateException('Route name is not defined'); }
 
         switch (ctx.routeName) {
-            case CreateOrderController.name:
+            case 'CreateOrder':
                 console.log('[WebApiControllerFactory] Creating CreateOrderController');
                 return await this.createCreateOrderController();
-            case GetOrderByIdController.name: 
+            case 'GetOrderById':
                 console.log('[WebApiControllerFactory] Creating GetOrderByIdController');
                 return await this.createGetOrderByIdController();
-             case PayOrderController.name:
+            case 'PayOrder':
                 console.log('[WebApiControllerFactory] Creating PayOrderController');
                 return await this.createPayOrderController();
             default:
@@ -52,11 +52,7 @@ export class WebApiControllerFactory implements ControllerFactory {
     }
 
     private async createCreateOrderController(): Promise<CreateOrderController> {
-        const bookingRepository = (await this._serviceProvider.getService<BookingRepository>('mongoDbBookingRepository')).value;
-        const orderRepository = (await this._serviceProvider.getService<OrderRepository>('mongoDbOrderRepository')).value;
-        const movieRepository = (await this._serviceProvider.getService<MovieRepository>('mongoDbMovieRepository')).value;
-        const unitOfWork = (await this._serviceProvider.getService<UnitOfWork>('mongoDbUnitOfWork')).value;
-        const createOrderUseCase = new CreateOrder(bookingRepository, orderRepository, movieRepository, unitOfWork);
+        const createOrderUseCase = (await this._serviceProvider.getService<UseCase<CreateOrderInput, CreateOrderOutput>>('CreateOrder')).value;
         return new CreateOrderController(createOrderUseCase);
     }
 

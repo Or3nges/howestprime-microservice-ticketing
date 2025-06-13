@@ -136,12 +136,11 @@ export class AmqpBrokerConfigurator {
         return new Set(
             Array.from(uniqueExchangesJson).map((exchange) => JSON.parse(exchange) as Exchange),
         );
-    }
-
-    private static async parseAsyncAPIDocument(filePath: string): Promise<ParseOutput> {
+    }    private static async parseAsyncAPIDocument(filePath: string): Promise<ParseOutput> {
         const errorBag: string[] = [];
 
         try {
+            console.log(`[DEBUG AmqpBrokerConfigurator] Reading AsyncAPI document from path: "${filePath}"`);
             const fileContent = await Deno.readTextFile(filePath);
             const parser: Parser = new Parser();
 

@@ -37,8 +37,6 @@ export class CreateOrder implements UseCase<CreateOrderInput, CreateOrderOutput>
     }
 
     async execute(input: CreateOrderInput): Promise<CreateOrderOutput> {
-
-
         return await this._unitOfWork.do(async () => {
             const bookingId = BookingId.create(input.bookingId);
             const bookingOptional = await this._bookingRepository.byId(bookingId);

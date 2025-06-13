@@ -23,7 +23,7 @@ export class CreateTicketsFromBooking {
             return [];
         }
 
-        const movieOptional = await this._movieRepository.byId(booking.movieId);
+        const movieOptional  = await this._movieRepository.byId(booking.movieId);
         if (!movieOptional.isPresent) {
             throw new NotFoundException(`Movie with ID ${booking.movieId.value} not found, cannot create tickets.`);
         }
