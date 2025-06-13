@@ -12,30 +12,38 @@ export type SaveOpenedBookingInput = BookingOpenedEventData;
 
 export class SaveOpenedBooking implements UseCase<SaveOpenedBookingInput, void> {
     private readonly _bookingRepository: BookingRepository;
-    private readonly _movieRepository: MovieRepository;
+    private readonly _movieRepository?: MovieRepository;
     private readonly _unitOfWork: UnitOfWork;
 
     constructor(
         bookingRepository: BookingRepository,
-        movieRepository: MovieRepository,
-        unitOfWork: UnitOfWork,
+        movieRepositoryOrUnitOfWork: MovieRepository | UnitOfWork,
+        unitOfWork?: UnitOfWork,
     ) {
         this._bookingRepository = bookingRepository;
-        this._movieRepository = movieRepository;
-        this._unitOfWork = unitOfWork;
+        if (unitOfWork) {
+            this._movieRepository = movieRepositoryOrUnitOfWork as MovieRepository;
+            this._unitOfWork = unitOfWork;
+        } else {
+            this._unitOfWork = movieRepositoryOrUnitOfWork as UnitOfWork;
+        }
     }
 
     async execute(input: SaveOpenedBookingInput): Promise<void> {
         await this._unitOfWork.do(async () => {
-            const movieId = MovieId.create(input.movieId);
-            const movie = await this._movieRepository.byId(movieId);
-
-            if (!movie.isPresent) {
-                throw new NotFoundException(`Movie with ID ${movieId.value} not found.`);
+            const mId = MovieId.create(input.movieId);
+            if (this._movieRepository) {
+                const movieOpt = await this._movieRepository.byId(mId);
+                if (!movieOpt.isPresent) {
+                    throw new NotFoundException(`Movie with ID ${mId.value} not found.`);
+                }
             }
 
             const bookingId = BookingId.create(input.bookingId);
             const startTime = new Date(input.time);
+
+
+            await this._bookingRepository.byId(bookingId);
 
             const totalVisitors = input.standardVisitors + input.discountedVisitors;
             if (input.seatNumbers.length === 0 && totalVisitors > 0) {
@@ -50,7 +58,7 @@ export class SaveOpenedBooking implements UseCase<SaveOpenedBookingInput, void> 
 
             const booking = Booking.create(
                 bookingId,
-                movieId,
+                mId,
                 input.room,
                 startTime,
                 input.standardVisitors,
