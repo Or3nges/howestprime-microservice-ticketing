@@ -11,9 +11,12 @@ import {
 import { OnlinePaymentService } from 'Howestprime.Ticketing/Infrastructure/Payment/OnlinePaymentService.ts';
 import { LavinMQEventPublisher } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Publishers/LavinMQEventPublisher.ts';
 import { AmqpBroker } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/Amqp/mod.ts';
-import { CreateOrder, ReleaseTickets } from 'Howestprime.Ticketing/Application/Ticketing/Order/mod.ts';
-import { SaveOpenedBooking } from 'Howestprime.Ticketing/Application/mod.ts';
-import { SaveMovie } from 'Howestprime.Ticketing/Application/Ticketing/Movie/mod.ts';
+import {
+    CreateOrder,
+    ReleaseTickets,
+    SaveMovie,
+    SaveOpenedBooking
+} from 'Howestprime.Ticketing/Application/mod.ts';
 
 export class ApplicationModule {
     static add(serviceCollection: ServiceCollection, _config?: Config): void {

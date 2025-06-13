@@ -1,5 +1,5 @@
 import { assertEquals, assertExists } from '@std/assert';
-import { GetOrderById, GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
+import { GetOrderById, GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Order/GetOrderById.ts';
 import { OrderByOrderIdQueryData, CustomerData, TicketData } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 import { MockGetOrderByIdQuery } from './MockGetOrderByIdQuery.ts';
 import { UUID } from '@domaincrafters/std';
@@ -24,7 +24,10 @@ Deno.test('Application: GetOrderById Use Case', async (t) => {
         id: UUID.create().toString(),
         price: 15,
         movie: { id: UUID.create().toString(), image: "img.jpg", title: "Movie", duration: 120, genres: ["Sci-Fi"]},
-        seat: { room: "A", row: 1},
+        seat: {
+            room: 'Room 1',
+            number: 1,
+        },
         date: new Date().toISOString(),
     };
 

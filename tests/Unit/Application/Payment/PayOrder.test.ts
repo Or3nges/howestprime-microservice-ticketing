@@ -3,7 +3,7 @@ import {
     PayOrder,
     PayOrderInput,
     PayOrderOutput,
-} from 'Howestprime.Ticketing/Application/Ticketing/Payment/mod.ts';
+} from 'Howestprime.Ticketing/Application/Payment/mod.ts';
 import {
     EventPublisher,
     PaymentData,
@@ -22,7 +22,7 @@ import {
     TicketMovieDetails
 } from 'Howestprime.Ticketing/Domain/mod.ts';
 import { assertIdIsValid, MockUnitOfWork } from 'Howestprime.Ticketing/tests/Unit/Shared/mod.ts';
-import { MockOrderRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Ticketing/Order/MockOrderRepository.ts';
+import { MockOrderRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Order/MockOrderRepository.ts';
 import { MockPaymentRepository } from './/MockPaymentRepository.ts';
 import { NotFoundException, IllegalStateException, UUID } from '@domaincrafters/std';
 import { TicketingDomainEvent } from 'Howestprime.Ticketing/Domain/Shared/TicketingDomainEvent.ts';

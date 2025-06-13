@@ -1,8 +1,8 @@
 import { assertEquals } from '@std/assert';
-import { ReleaseTickets } from 'Howestprime.Ticketing/Application/Ticketing/Order/ReleaseTickets.ts';
+import { ReleaseTickets } from 'Howestprime.Ticketing/Application/Order/ReleaseTickets.ts';
 import { MockOrderRepository } from './MockOrderRepository.ts';
-import { Order, OrderId, OrderStatus, PaymentStatus, Customer, Ticket } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
-import { BookingId, Seat } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Order, OrderId, OrderStatus, PaymentStatus, Customer, Ticket, Seat } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
+import { BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
 import { Optional } from '@domaincrafters/std';
 import { Movie } from 'Howestprime.Ticketing/Domain/Movie/Movie.ts';
 import { MovieId } from 'Howestprime.Ticketing/Domain/Movie/Movie.ts';

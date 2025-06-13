@@ -2,7 +2,7 @@ import { RouterContext } from '@oak/oak';
 import {
     CreateOrderInput,
     CreateOrderOutput,
-} from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
+} from 'Howestprime.Ticketing/Application/Order/mod.ts';
 import { UseCase } from '@domaincrafters/application';
 import {
     RequestValidator,
@@ -11,7 +11,7 @@ import {
     WebApiResult,
 } from 'Howestprime.Ticketing/Infrastructure/WebApi/Shared/mod.ts';
 import { Guard, IllegalArgumentException } from '@domaincrafters/std';
-import { CreateOrderRequestDto } from './Requests/CreateOrderRequest.ts'; 
+import { CreateOrderRequestDto } from 'Howestprime.Ticketing/Infrastructure/WebApi/Controllers/Requests/CreateOrderRequest.ts';
 
 
 export class CreateOrderController implements WebApiController {

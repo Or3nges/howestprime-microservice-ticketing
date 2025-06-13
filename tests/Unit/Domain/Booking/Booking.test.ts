@@ -1,5 +1,6 @@
 import { assertEquals, assertInstanceOf, assertThrows } from '@std/assert';
-import { Booking, BookingId, Seat } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Booking, BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Seat } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
 import { MovieId } from 'Howestprime.Ticketing/Domain/Movie/mod.ts';
 import { IllegalArgumentException, UUID } from '@domaincrafters/std';
 import { assertIdIsValid } from "Howestprime.Ticketing/tests/Unit/Shared/mod.ts";

@@ -1,7 +1,7 @@
 import { Entity, UUIDEntityId } from '@domaincrafters/domain';
 import { Guard } from '@domaincrafters/std';
 import { MovieId } from 'Howestprime.Ticketing/Domain/Movie/mod.ts'; 
-import { Seat } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Seat } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
 
 export class TicketId extends UUIDEntityId {
     private constructor(id?: string) {

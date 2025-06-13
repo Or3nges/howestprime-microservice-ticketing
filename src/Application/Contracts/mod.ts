@@ -12,24 +12,20 @@ export type { MovieRepository } from 'Howestprime.Ticketing/Domain/Movie/MovieRe
 export type { BookingRepository } from 'Howestprime.Ticketing/Domain/Booking/BookingRepository.ts';
 export type { OrderRepository } from 'Howestprime.Ticketing/Domain/Order/OrderRepository.ts'; 
 
-export type { SaveMovieInput } from 'Howestprime.Ticketing/Application/Ticketing/Movie/SaveMovie.ts';
-export type { SaveOpenedBookingInput } from 'Howestprime.Ticketing/Application/Ticketing/Booking/SaveOpenedBooking.ts';
+export type { SaveMovieInput } from 'Howestprime.Ticketing/Application/Movie/SaveMovie.ts';
+export type { SaveOpenedBookingInput } from 'Howestprime.Ticketing/Application/Booking/SaveOpenedBooking.ts';
 export type {
     CreateOrderInput,
     CreateOrderOutput,
-} from 'Howestprime.Ticketing/Application/Ticketing/Order/CreateOrder.ts'; 
-
+} from 'Howestprime.Ticketing/Application/Order/CreateOrder.ts';
 
 export type { MovieData } from 'Howestprime.Ticketing/Application/Contracts/Data/MovieData.ts';
 export type { SeatData } from 'Howestprime.Ticketing/Application/Contracts/Data/SeatData.ts';
 export type { TicketData } from 'Howestprime.Ticketing/Application/Contracts/Data/TicketData.ts';
 export type { OrderByOrderIdQueryData } from 'Howestprime.Ticketing/Application/Contracts/Data/OrderByOrderIdQueryData.ts';
 
-
 export type { GetOrderByIdQuery } from 'Howestprime.Ticketing/Application/Contracts/Ports/Queries.ts';
-
-
-export type { GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/GetOrderById.ts';
+export type { GetOrderByIdInput } from 'Howestprime.Ticketing/Application/Order/GetOrderById.ts';
 
 export type { EventPublisher } from 'Howestprime.Ticketing/Application/Contracts/Ports/EventPublisher.ts';
 
@@ -38,8 +34,7 @@ export type { PaymentConfirmationData } from 'Howestprime.Ticketing/Application/
 
 export type { PaymentRepository } from 'Howestprime.Ticketing/Domain/Payment/PaymentRepository.ts';
 
-
 export type {
     PayOrderInput,
     PayOrderOutput,
-} from 'Howestprime.Ticketing/Application/Ticketing/Payment/PayOrder.ts';
+} from 'Howestprime.Ticketing/Application/Payment/PayOrder.ts';

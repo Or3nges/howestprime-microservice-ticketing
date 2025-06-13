@@ -1,5 +1,5 @@
 import { assertEquals, assertExists, assertInstanceOf, assert } from '@std/assert';
-import { SaveOpenedBooking, SaveOpenedBookingInput } from 'Howestprime.Ticketing/Application/Ticketing/Booking/mod.ts';
+import { SaveOpenedBooking, SaveOpenedBookingInput } from 'Howestprime.Ticketing/Application/Booking/mod.ts';
 import { Booking, BookingId, MovieId, Seat } from 'Howestprime.Ticketing/Domain/mod.ts';
 import { MockUnitOfWork } from 'Howestprime.Ticketing/tests/Unit/Shared/mod.ts';
 import { MockBookingRepository } from './MockBookingRepository.ts';

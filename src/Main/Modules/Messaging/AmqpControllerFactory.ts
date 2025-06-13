@@ -6,7 +6,7 @@ import {
     ControllerFactory,
 } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/mod.ts';
 
-import { SaveMovie, SaveOpenedBooking } from 'Howestprime.Ticketing/Application/mod.ts'; 
+import { SaveMovie, SaveOpenedBooking, ReleaseTickets } from 'Howestprime.Ticketing/Application/mod.ts'; 
 
 import {
     SaveMovieWhenMovieRegisteredController,
@@ -16,10 +16,8 @@ import {
     SaveBookingWhenBookingOpenedController,
     type BookingOpenedMessage,
     ReleaseTicketsOnPaymentSuccessfulController,
-    PaymentSuccessfulData,
+    type PaymentSuccessfulData,
 } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/mod.ts';
-
-import { ReleaseTickets } from 'Howestprime.Ticketing/Application/Ticketing/Order/mod.ts';
 
 export class AmqpControllerFactory implements ControllerFactory {
     private readonly _serviceProvider: ServiceProvider;

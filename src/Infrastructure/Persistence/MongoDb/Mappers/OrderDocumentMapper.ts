@@ -7,8 +7,9 @@ import {
     Ticket,
     TicketId,
     TicketMovieDetails,
+    Seat,
 } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
-import { BookingId, Seat } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
 import { MovieId } from 'Howestprime.Ticketing/Domain/Movie/mod.ts';
 import { Document } from '@mongodb';
 import {

@@ -1,0 +1,2 @@
+export { SaveOpenedBooking } from 'Howestprime.Ticketing/Application/Booking/SaveOpenedBooking.ts';
+export type { SaveOpenedBookingInput } from 'Howestprime.Ticketing/Application/Booking/SaveOpenedBooking.ts';

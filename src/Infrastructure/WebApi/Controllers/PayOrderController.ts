@@ -2,7 +2,7 @@ import { RouterContext, State } from '@oak/oak';
 import {
     PayOrderInput,
     PayOrderOutput,
-} from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
+} from 'Howestprime.Ticketing/Application/Payment/mod.ts';
 import { UseCase } from '@domaincrafters/application';
 import {
     RequestValidator,
@@ -11,7 +11,7 @@ import {
     Rule,
 } from 'Howestprime.Ticketing/Infrastructure/WebApi/Shared/mod.ts';
 import { Guard, IllegalArgumentException } from '@domaincrafters/std';
-import { PayOrderRequest } from './Requests/PayOrderRequest.ts';
+import { PayOrderRequest } from 'Howestprime.Ticketing/Infrastructure/WebApi/Controllers/Requests/PayOrderRequest.ts';
 
 
 export class PayOrderController implements WebApiController {

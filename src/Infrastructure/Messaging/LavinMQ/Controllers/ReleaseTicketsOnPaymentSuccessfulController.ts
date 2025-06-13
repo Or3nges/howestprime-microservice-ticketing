@@ -1,7 +1,7 @@
 import { UseCase } from '@domaincrafters/application';
 import { Guard } from '@domaincrafters/std';
 import { AmqpController } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/mod.ts';
-import { ReleaseTicketsInput } from 'Howestprime.Ticketing/Application/Ticketing/Order/mod.ts';
+import { ReleaseTicketsInput } from 'Howestprime.Ticketing/Application/Order/mod.ts';
 import { PaymentSuccessfulData } from 'Howestprime.Ticketing/Application/Contracts/Data/PaymentSuccessfulData.ts';
 
 export class ReleaseTicketsOnPaymentSuccessfulController implements AmqpController<PaymentSuccessfulData> {

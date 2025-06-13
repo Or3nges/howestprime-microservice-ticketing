@@ -5,12 +5,14 @@ import {
     WebApiResult,
 } from 'Howestprime.Ticketing/Infrastructure/WebApi/Shared/mod.ts';
 import { Guard, IllegalArgumentException } from '@domaincrafters/std';
-import { OrderResponse } from './Responses/OrderResponse.ts';
-import { GetOrderByIdInput, OrderByOrderIdQueryData } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
+import { OrderResponse } from 'Howestprime.Ticketing/Infrastructure/WebApi/Controllers/Responses/OrderResponse.ts';
+import {
+    GetOrderByIdInput,
+    OrderByOrderIdQueryData,
+} from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 import { UseCase } from '@domaincrafters/application';
 
 type ControllerRule = () => Guard<unknown>;
-
 
 export class GetOrderByIdController implements WebApiController {
     private readonly _getOrderByIdUseCase: UseCase<GetOrderByIdInput, OrderByOrderIdQueryData>;

@@ -1,8 +1,8 @@
 import { assertEquals, assertThrows } from '@std/assert';
-import { Seat } from 'Howestprime.Ticketing/Domain/Booking/Seat.ts';
+import { Seat } from 'Howestprime.Ticketing/Domain/Order/Seat.ts';
 import { IllegalArgumentException } from '@domaincrafters/std';
 
-Deno.test('Domain: Seat Object', async (t) => { 
+Deno.test('Seat Value Object', async (t) => { 
     await t.step('should create a seat with valid properties', () => {
         const room = 'Room A';
         const number = 'A10'; 

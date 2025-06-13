@@ -1,12 +1,12 @@
 import { assertEquals, assertExists, assertInstanceOf, assert } from '@std/assert';
-import { CreateOrder, CreateOrderInput, CreateOrderOutput } from 'Howestprime.Ticketing/Application/Ticketing/Order/mod.ts';
+import { CreateOrder, CreateOrderInput, CreateOrderOutput } from 'Howestprime.Ticketing/Application/Order/mod.ts';
 import { CustomerData } from 'Howestprime.Ticketing/Application/Contracts/mod.ts';
 import { Booking, BookingId, Movie, MovieId, Order, OrderId, Seat } from 'Howestprime.Ticketing/Domain/mod.ts';
 import { assertIdIsValid, MockUnitOfWork } from 'Howestprime.Ticketing/tests/Unit/Shared/mod.ts';
-import { MockBookingRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Ticketing/Booking/MockBookingRepository.ts';
+import { MockBookingRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Booking/MockBookingRepository.ts';
 import { MockOrderRepository } from './MockOrderRepository.ts'; 
-import { MockMovieRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Ticketing/SaveMovie.test.ts';
-import { TICKET_PRICES } from 'Howestprime.Ticketing/Domain/Ticketing/CreateTicketsFromBooking.ts';
+import { MockMovieRepository } from 'Howestprime.Ticketing/tests/Unit/Application/MockMovieRepository.ts';
+import { TICKET_PRICES } from 'Howestprime.Ticketing/Domain/Booking/CreateTicketsFromBooking.ts';
 import { UUID } from '@domaincrafters/std';
 
 Deno.test('Application: CreateOrder Use Case', async (t) => {

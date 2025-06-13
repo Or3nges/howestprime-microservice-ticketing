@@ -1,8 +1,9 @@
-import { assertEquals, assertExists } from '@std/assert';
-import { CreateTicketsFromBooking, TICKET_PRICES } from 'Howestprime.Ticketing/Domain/Ticketing/CreateTicketsFromBooking.ts';
-import { Booking, BookingId, Seat } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { CreateTicketsFromBooking, TICKET_PRICES } from 'Howestprime.Ticketing/Domain/Booking/CreateTicketsFromBooking.ts';
+import { assertEquals, assertExists } from 'https://deno.land/std@0.177.0/testing/asserts.ts';
+import { MockMovieRepository } from 'Howestprime.Ticketing/tests/Unit/Application/MockMovieRepository.ts';
+import { Booking, BookingId } from 'Howestprime.Ticketing/Domain/Booking/mod.ts';
+import { Seat } from 'Howestprime.Ticketing/Domain/Order/mod.ts';
 import { Movie, MovieId } from 'Howestprime.Ticketing/Domain/Movie/mod.ts';
-import { MockMovieRepository } from 'Howestprime.Ticketing/tests/Unit/Application/Ticketing/SaveMovie.test.ts'; 
 import { UUID } from '@domaincrafters/std';
 
 Deno.test('Domain Service: CreateTicketsFromBooking', async (t) => {
