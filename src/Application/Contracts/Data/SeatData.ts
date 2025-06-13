@@ -1,4 +1,4 @@
 export interface SeatData {
     room: string;
-    row: number; 
+    number: number; 
 }

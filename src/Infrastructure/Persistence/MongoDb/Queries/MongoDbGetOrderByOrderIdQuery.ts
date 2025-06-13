@@ -40,7 +40,7 @@ export class MongoDbGetOrderByOrderIdQuery implements GetOrderByIdQuery {
             const parsed = parseInt(match[0]);
             if (!isNaN(parsed)) return parsed;
         }
-        console.warn(`[MongoDbGetOrderByOrderIdQuery] Could not parse numeric row from seat identifier: '${seatIdentifier}'. Defaulting to 0.`);
+        console.warn(`[MongoDbGetOrderByOrderIdQuery] Could not parse seat number from seat identifier: '${seatIdentifier}'. Defaulting to 0.`);
         return 0;
     }
 
@@ -70,7 +70,7 @@ export class MongoDbGetOrderByOrderIdQuery implements GetOrderByIdQuery {
             items: doc.items.map((dbItem): TicketData => {
                 const apiSeat: SeatData = {
                     room: dbItem.seat.room,
-                    row: this.parseSeatRowForApi(dbItem.seat.number),
+                    number: this.parseSeatRowForApi(dbItem.seat.number),
                 };
 
                 const apiMovie: MovieData = {
