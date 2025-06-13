@@ -4,23 +4,14 @@ import { Guard, IllegalArgumentException } from '@domaincrafters/std';
 import { AmqpController } from 'Howestprime.Ticketing/Infrastructure/Messaging/LavinMQ/Shared/mod.ts';
 
 export interface BookingOpenedMessage {
-    // canonical fields
-    bookingId?: string;
-    movieId?: string;
-    room?: string;
-    time?: string;
-    standardVisitors?: number;
-    discountedVisitors?: number;
+    bookingId: string;
+    movieId: string;
+    room: string;
+    time: string;
+    standardVisitors: number;
+    discountedVisitors: number;
     seatNumbers?: string[];
-
-    // legacy fields coming from .NET service
-    BookingId?: { Value: string };
-    MovieEventId?: { Value: string };
-    RoomName?: string;
-    CreatedAt?: string;
-    StandardVisitors?: number;
-    DiscountVisitors?: number;
-    roomId?: string;
+    seats?: number[] | string[];
 }
 
 export class SaveBookingWhenBookingOpenedController implements AmqpController<BookingOpenedMessage> {
@@ -46,41 +37,37 @@ export class SaveBookingWhenBookingOpenedController implements AmqpController<Bo
     }
 
     private validateRequest(request: BookingOpenedMessage): SaveOpenedBookingInput {
-        // normalise both versions into camelCase variables
-        const bookingId = request.bookingId ?? request.BookingId?.Value;
-        const movieId   = request.movieId   ?? request.MovieEventId?.Value;
-        const room      = request.room      ?? request.roomId ?? request.RoomName;
-        const time      = request.time      ?? request.CreatedAt;
-        const standard  = request.standardVisitors ?? request.StandardVisitors ?? 0;
-        const discount  = request.discountedVisitors ?? request.DiscountVisitors ?? 0;
-        const seatNumsRaw  = request.seatNumbers ?? [];
-        const seatNums = seatNumsRaw.map((s) => s.toString());
-
-        Guard.check(bookingId, 'BookingOpenedMessage.bookingId').againstEmpty();
-        Guard.check(movieId, 'BookingOpenedMessage.movieId').againstEmpty();
-        Guard.check(room, 'BookingOpenedMessage.room').againstEmpty();
-        Guard.check(time, 'BookingOpenedMessage.time').againstEmpty();
+        Guard.check(request.bookingId, 'BookingOpenedMessage.bookingId').againstEmpty();
+        Guard.check(request.movieId, 'BookingOpenedMessage.movieId').againstEmpty();
+        Guard.check(request.room, 'BookingOpenedMessage.room').againstEmpty();
+        Guard.check(request.time, 'BookingOpenedMessage.time').againstEmpty();
         try {
-            if (isNaN(new Date(time as string).getTime())) {
-                throw new Error('Invalid date');
+            if (isNaN(new Date(request.time).getTime())) {
+                throw new Error('Invalid date format for time.');
             }
         } catch (_) {
             throw new IllegalArgumentException('Booking time must be a valid ISO date-time string (property: BookingOpenedMessage.time).');
         }
-        Guard.check(standard, 'BookingOpenedMessage.standardVisitors').againstNegative();
-        Guard.check(discount, 'BookingOpenedMessage.discountedVisitors').againstNegative();
-        const totalVisitors = standard + discount;
+        Guard.check(request.standardVisitors, 'BookingOpenedMessage.standardVisitors').againstNegative();
+        Guard.check(request.discountedVisitors, 'BookingOpenedMessage.discountedVisitors').againstNegative();
+
+        const totalVisitors = request.standardVisitors + request.discountedVisitors;
         if (totalVisitors === 0) {
             throw new IllegalArgumentException('Total number of visitors (standard + discounted) cannot be zero for BookingOpenedMessage.');
         }
+
         console.log('SaveBookingWhenBookingOpenedController: All validations passed for request.');
+
+        const seatNumsRaw = request.seatNumbers ?? request.seats ?? [];
+        const seatNums = seatNumsRaw.map((s) => s.toString());
+
         return {
-            bookingId: bookingId!,
-            movieId: movieId!,
-            room: room!,
-            time: time!,
-            standardVisitors: standard,
-            discountedVisitors: discount,
+            bookingId: request.bookingId,
+            movieId: request.movieId,
+            room: request.room,
+            time: request.time,
+            standardVisitors: request.standardVisitors,
+            discountedVisitors: request.discountedVisitors,
             seatNumbers: seatNums,
         };
     }
