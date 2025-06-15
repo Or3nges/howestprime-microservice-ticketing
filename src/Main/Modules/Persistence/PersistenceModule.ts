@@ -32,6 +32,7 @@ export class PersistenceModule {
             async (sp: ServiceProvider) => {
                 const mapper: DocumentMapper<Movie> = new MovieDocumentMapper();
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                await client.createCollection('movies');
                 return new MongoDbMovieRepository(client, mapper);
             },
         );
@@ -40,6 +41,7 @@ export class PersistenceModule {
             async (sp: ServiceProvider) => {
                 const mapper: DocumentMapper<Booking> = new BookingDocumentMapper();
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                await client.createCollection('bookings');
                 return new MongoDbBookingRepository(client, mapper);
             },
         );
@@ -48,6 +50,7 @@ export class PersistenceModule {
             async (sp: ServiceProvider) => {
                 const mapper: DocumentMapper<Order> = new OrderDocumentMapper();
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                await client.createCollection('orders');
                 return new MongoDbOrderRepository(client, mapper);
             },
         );
@@ -56,6 +59,7 @@ export class PersistenceModule {
             async (sp: ServiceProvider) => {
                 const mapper: DocumentMapper<Payment> = new PaymentDocumentMapper();
                 const client: MongoDbClient = (await sp.getService<MongoDbClient>('mongoDbClient')).value;
+                await client.createCollection('payments');
                 return new MongoDbPaymentRepository(client, mapper);
             }
         );
